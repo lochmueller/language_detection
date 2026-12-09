@@ -22,6 +22,9 @@ forwardRedirectParameters =
 # cat=detection/default/080; type=options[4 (Precise)=4,3 (High precision)=3,2 (Medium precision)=2,1 (Low precision)=1]; label=IP address precision: Global default for the site configuration option "ipAddressPrecision".
 ipAddressPrecision = 4
 
+# cat=detection/default/090; type=options[ip-api.com=ip-api,InternetData=internetdata]; label=IP location service: Global default for the site configuration option "ipLocationService".
+ipLocationService = ip-api
+
 # cat=maxmind/default/010; type=string; label=MaxMind database file path: Global default for the site configuration option "languageDetectionMaxMindDatabasePath".
 languageDetectionMaxMindDatabasePath =
 

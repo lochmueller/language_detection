@@ -35,6 +35,20 @@ class IpLocationTest extends AbstractUnitTest
         self::assertNull($locationService->getCountryCode(''));
     }
 
+    public function testGetLocationForValidIpWithInternetData(): void
+    {
+        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
+        $result = $locationService->getCountryCode('8.8.8.8', IpLocation::SERVICE_INTERNETDATA);
+
+        self::assertEquals('US', $result);
+    }
+
+    public function testGetLocationForInvalidIpWithInternetData(): void
+    {
+        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
+        self::assertNull($locationService->getCountryCode('0.0.0.0', IpLocation::SERVICE_INTERNETDATA));
+    }
+
     public function testGetLocationForInvalidIp(): void
     {
         $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));

@@ -35,6 +35,12 @@
 			<trans-unit id="languageDetectionMaxMindMode">
 				<source>Location for the maxmind detection (mode)</source>
 			</trans-unit>
+			<trans-unit id="ipLocationService">
+				<source>IP location service</source>
+			</trans-unit>
+			<trans-unit id="ipLocationService.description">
+				<source>The service the IP location is looked up with: ip-api.com (HTTP) or InternetData (HTTPS)</source>
+			</trans-unit>
 			<trans-unit id="ipAddressPrecision">
 				<source>IP address precision</source>
 			</trans-unit>

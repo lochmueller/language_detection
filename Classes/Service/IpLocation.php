@@ -13,6 +13,9 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 class IpLocation
 {
+    public const SERVICE_IP_API = 'ip-api';
+    public const SERVICE_INTERNETDATA = 'internetdata';
+
     private const LIFETIME_SUCCESS = 86400; // 24h
     private const LIFETIME_FAILURE = 600;   // 10min
     public function __construct(
@@ -21,21 +24,21 @@ class IpLocation
         private FrontendInterface $ipLocationCache,
     ) {}
 
-    public function getCountryCode(string $ip): ?string
+    public function getCountryCode(string $ip, string $service = self::SERVICE_IP_API): ?string
     {
         if ($ip === '') {
             return null;
         }
 
         // IPs contain "." / ":" which are not allowed in cache identifiers
-        $cacheIdentifier = sha1($ip);
+        $cacheIdentifier = sha1($service === self::SERVICE_INTERNETDATA ? $service . '|' . $ip : $ip);
 
         $cached = $this->ipLocationCache->get($cacheIdentifier);
         if (is_array($cached)) {
             return $cached['countryCode'];
         } // may be null (cached failure)
 
-        $countryCode = $this->fetchCountryCode($ip);
+        $countryCode = $service === self::SERVICE_INTERNETDATA ? $this->fetchInternetDataCountryCode($ip) : $this->fetchCountryCode($ip);
 
         $this->ipLocationCache->set(
             $cacheIdentifier,
@@ -64,6 +67,29 @@ class IpLocation
             }
 
             return $result->countryCode ?? null;
+        } catch (IpLocationException) {
+            return null;
+        }
+    }
+
+    protected function fetchInternetDataCountryCode(string $ip): ?string
+    {
+        try {
+            $request = $this->requestFactory->createRequest('GET', 'https://api.internetdata.io/' . $ip);
+            $response = $this->getClient()->send($request, ['http_errors' => false]);
+
+            if ($response->getStatusCode() !== 200) {
+                throw new IpLocationException('Missing information in response', 1765270801);
+            }
+
+            $result = \json_decode((string)$response->getBody());
+            $countryCode = $result instanceof \stdClass && ($result->location ?? null) instanceof \stdClass ? ($result->location->country ?? null) : null;
+
+            if (!\is_string($countryCode) || $countryCode === '') {
+                throw new IpLocationException('No valid data', 1765270802);
+            }
+
+            return $countryCode;
         } catch (IpLocationException) {
             return null;
         }
