@@ -36,6 +36,7 @@ class SiteConfigurationService
             (string)($config['languageDetectionMaxMindLicenseKey'] ?? ''),
             (string)($config['languageDetectionMaxMindMode'] ?? 'After'),
             (int)($config['ipAddressPrecision'] ?? 4),
+            (string)($config['ipLocationService'] ?? IpLocation::SERVICE_IP_API),
         );
     }
 

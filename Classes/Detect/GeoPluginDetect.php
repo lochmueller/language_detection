@@ -48,7 +48,7 @@ class GeoPluginDetect
 
     public function getLocale(ServerRequestInterface $request, SiteConfiguration $configuration): ?string
     {
-        $countryCode = $this->ipLocation->getCountryCode($this->ipAnonymizationService->anonymizeIpAddress($request->getServerParams()['REMOTE_ADDR'] ?? '', $configuration->getIpAddressPrecision()));
+        $countryCode = $this->ipLocation->getCountryCode($this->ipAnonymizationService->anonymizeIpAddress($request->getServerParams()['REMOTE_ADDR'] ?? '', $configuration->getIpAddressPrecision()), $configuration->getIpLocationService());
         if ($countryCode === null) {
             return null;
         }

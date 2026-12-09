@@ -52,6 +52,25 @@ $GLOBALS['SiteConfiguration']['site']['columns']['languageDetectionMaxMindMode']
     ],
 ];
 
+$GLOBALS['SiteConfiguration']['site']['columns']['ipLocationService'] = [
+    'label' => 'LLL:EXT:language_detection/Resources/Private/Language/locallang.xlf:ipLocationService',
+    'description' => 'LLL:EXT:language_detection/Resources/Private/Language/locallang.xlf:ipLocationService.description',
+    'config' => [
+        'type' => 'select',
+        'renderType' => 'selectSingle',
+        'items' => [
+            [
+                'label' => 'ip-api.com',
+                'value' => 'ip-api',
+            ],
+            [
+                'label' => 'InternetData',
+                'value' => 'internetdata',
+            ],
+        ],
+    ],
+];
+
 $GLOBALS['SiteConfiguration']['site']['columns']['ipAddressPrecision'] = [
     'label' => 'LLL:EXT:language_detection/Resources/Private/Language/locallang.xlf:ipAddressPrecision',
     'description' => 'LLL:EXT:language_detection/Resources/Private/Language/locallang.xlf:ipAddressPrecision.description',
@@ -154,6 +173,7 @@ $GLOBALS['SiteConfiguration']['site']['types']['0']['showitem']
         allowAllPaths,
         fallbackDetectionLanguage,
         addIpLocationToBrowserLanguage,
+        ipLocationService,
         redirectHttpStatusCode,
         disableRedirectWithBackendSession,
         forwardRedirectParameters,
