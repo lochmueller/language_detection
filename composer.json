@@ -37,7 +37,7 @@
 		"typo3/testing-framework": "^9.7",
 		"friendsofphp/php-cs-fixer": "^3.95",
 		"phpstan/phpstan": "^2.3",
-		"infection/infection": "^0.31",
+		"infection/infection": "^0.35",
 		"deptrac/deptrac": "^4.7",
 		"geoip2/geoip2": "^3.4",
 		"phpstan/extension-installer": "^1.2",
