@@ -42,5 +42,6 @@ class SiteConfigurationTest extends AbstractUnitTest
         self::assertEquals(42, $dto->getMaxMindAccountId());
         self::assertEquals('abcd', $dto->getMaxMindLicenseKey());
         self::assertEquals('ip-api', $dto->getIpLocationService());
+        self::assertEquals('', $dto->getIpLocationServiceApiKey());
     }
 }

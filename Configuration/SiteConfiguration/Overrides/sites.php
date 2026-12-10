@@ -67,7 +67,19 @@ $GLOBALS['SiteConfiguration']['site']['columns']['ipLocationService'] = [
                 'label' => 'InternetData',
                 'value' => 'internetdata',
             ],
+            [
+                'label' => 'IP2Location.io',
+                'value' => 'ip2location-io',
+            ],
         ],
+    ],
+];
+
+$GLOBALS['SiteConfiguration']['site']['columns']['ipLocationServiceApiKey'] = [
+    'label' => 'LLL:EXT:language_detection/Resources/Private/Language/locallang.xlf:ipLocationServiceApiKey',
+    'description' => 'LLL:EXT:language_detection/Resources/Private/Language/locallang.xlf:ipLocationServiceApiKey.description',
+    'config' => [
+        'type' => 'input',
     ],
 ];
 
@@ -174,6 +186,7 @@ $GLOBALS['SiteConfiguration']['site']['types']['0']['showitem']
         fallbackDetectionLanguage,
         addIpLocationToBrowserLanguage,
         ipLocationService,
+        ipLocationServiceApiKey,
         redirectHttpStatusCode,
         disableRedirectWithBackendSession,
         forwardRedirectParameters,

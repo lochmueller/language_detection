@@ -38,6 +38,20 @@ class SiteConfigurationServiceTest extends AbstractUnitTest
         self::assertEquals(303, $config->getRedirectHttpStatusCode());
     }
 
+    public function testIpLocationServiceApiKeyIsTrimmedAndFallsBackToTheGlobalConfiguration(): void
+    {
+        $site = self::createStub(Site::class);
+        $site->method('getConfiguration')->willReturn(['ipLocationService' => 'ip2location-io']);
+
+        $service = $this->getSiteConfigurationService([
+            'ipLocationServiceApiKey' => ' global-key ',
+        ]);
+        $config = $service->getConfiguration($site);
+
+        self::assertEquals('ip2location-io', $config->getIpLocationService());
+        self::assertEquals('global-key', $config->getIpLocationServiceApiKey());
+    }
+
     public function testGlobalConfigurationIsUsedAsFallbackForMissingSiteOptions(): void
     {
         $site = self::createStub(Site::class);

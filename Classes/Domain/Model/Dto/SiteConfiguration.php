@@ -19,7 +19,8 @@ class SiteConfiguration
         protected string $maxMindLicenseKey,
         protected string $maxMindMode,
         protected int $ipAddressPrecision,
-        protected string $ipLocationService = 'ip-api'
+        protected string $ipLocationService = 'ip-api',
+        protected string $ipLocationServiceApiKey = ''
     ) {}
 
     public function isEnableLanguageDetection(): bool
@@ -85,5 +86,10 @@ class SiteConfiguration
     public function getIpLocationService(): string
     {
         return $this->ipLocationService;
+    }
+
+    public function getIpLocationServiceApiKey(): string
+    {
+        return $this->ipLocationServiceApiKey;
     }
 }
