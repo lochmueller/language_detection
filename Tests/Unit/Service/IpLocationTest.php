@@ -11,6 +11,7 @@ use Lochmueller\LanguageDetection\Tests\Unit\AbstractUnitTest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use TYPO3\CMS\Core\Cache\Backend\TransientMemoryBackend;
 use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
+use TYPO3\CMS\Core\Information\Typo3Version;
 
 /**
  * @internal
@@ -63,7 +64,7 @@ class IpLocationTest extends AbstractUnitTest
         $second->method('getIdentifier')->willReturn('second');
         $second->expects(self::once())->method('getCountryCode')->willReturn('US');
 
-        $cache = new VariableFrontend('language_detection_ip_location', new TransientMemoryBackend());
+        $cache = new VariableFrontend('language_detection_ip_location', $this->createTransientMemoryBackend());
         $ipLocation = new IpLocation([$first, $second], $cache);
 
         $results = [];
@@ -90,6 +91,16 @@ class IpLocationTest extends AbstractUnitTest
         $location->method('getCountryCode')->willReturn($countryCode);
 
         return $location;
+    }
+
+    protected function createTransientMemoryBackend(): TransientMemoryBackend
+    {
+        // TYPO3 v13 requires a $context argument, v14 only accepts an options array
+        if ((new Typo3Version())->getMajorVersion() >= 14) {
+            return new TransientMemoryBackend();
+        }
+
+        return new TransientMemoryBackend('Testing');
     }
 
     protected function getConfiguration(string $service): SiteConfiguration
