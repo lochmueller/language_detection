@@ -15,6 +15,7 @@ class IpLocation
 {
     public const SERVICE_IP_API = 'ip-api';
     public const SERVICE_INTERNETDATA = 'internetdata';
+    public const SERVICE_IP2LOCATION_IO = 'ip2location-io';
 
     private const LIFETIME_SUCCESS = 86400; // 24h
     private const LIFETIME_FAILURE = 600;   // 10min
@@ -24,21 +25,25 @@ class IpLocation
         private FrontendInterface $ipLocationCache,
     ) {}
 
-    public function getCountryCode(string $ip, string $service = self::SERVICE_IP_API): ?string
+    public function getCountryCode(string $ip, string $service = self::SERVICE_IP_API, string $apiKey = ''): ?string
     {
         if ($ip === '') {
             return null;
         }
 
         // IPs contain "." / ":" which are not allowed in cache identifiers
-        $cacheIdentifier = sha1($service === self::SERVICE_INTERNETDATA ? $service . '|' . $ip : $ip);
+        $cacheIdentifier = sha1($service === self::SERVICE_IP_API ? $ip : $service . '|' . $ip);
 
         $cached = $this->ipLocationCache->get($cacheIdentifier);
         if (is_array($cached)) {
             return $cached['countryCode'];
         } // may be null (cached failure)
 
-        $countryCode = $service === self::SERVICE_INTERNETDATA ? $this->fetchInternetDataCountryCode($ip) : $this->fetchCountryCode($ip);
+        $countryCode = match ($service) {
+            self::SERVICE_INTERNETDATA => $this->fetchInternetDataCountryCode($ip),
+            self::SERVICE_IP2LOCATION_IO => $this->fetchIp2LocationIoCountryCode($ip, $apiKey),
+            default => $this->fetchCountryCode($ip),
+        };
 
         $this->ipLocationCache->set(
             $cacheIdentifier,
@@ -87,6 +92,38 @@ class IpLocation
 
             if (!\is_string($countryCode) || $countryCode === '') {
                 throw new IpLocationException('No valid data', 1765270802);
+            }
+
+            return $countryCode;
+        } catch (IpLocationException) {
+            return null;
+        }
+    }
+
+    /**
+     * IP2Location.io answers without a key (1,000 lookups a day). An optional key
+     * (free plan: 50,000 lookups a month) is sent as the "key" query parameter.
+     */
+    protected function fetchIp2LocationIoCountryCode(string $ip, string $apiKey = ''): ?string
+    {
+        try {
+            $query = ['ip' => $ip, 'format' => 'json'];
+            if ($apiKey !== '') {
+                $query['key'] = $apiKey;
+            }
+
+            $request = $this->requestFactory->createRequest('GET', 'https://api.ip2location.io/?' . http_build_query($query, '', '&', PHP_QUERY_RFC3986));
+            $response = $this->getClient()->send($request, ['http_errors' => false]);
+
+            if ($response->getStatusCode() !== 200) {
+                throw new IpLocationException('Missing information in response', 1765340801);
+            }
+
+            $result = \json_decode((string)$response->getBody());
+            $countryCode = $result instanceof \stdClass ? ($result->country_code ?? null) : null;
+
+            if (!\is_string($countryCode) || \strlen($countryCode) !== 2) {
+                throw new IpLocationException('No valid data', 1765340802);
             }
 
             return $countryCode;

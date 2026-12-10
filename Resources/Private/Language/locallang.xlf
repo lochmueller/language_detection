@@ -39,7 +39,13 @@
 				<source>IP location service</source>
 			</trans-unit>
 			<trans-unit id="ipLocationService.description">
-				<source>The service the IP location is looked up with: ip-api.com (HTTP) or InternetData (HTTPS)</source>
+				<source>The service the IP location is looked up with: ip-api.com (HTTP), InternetData (HTTPS) or IP2Location.io (HTTPS)</source>
+			</trans-unit>
+			<trans-unit id="ipLocationServiceApiKey">
+				<source>IP location service API key</source>
+			</trans-unit>
+			<trans-unit id="ipLocationServiceApiKey.description">
+				<source>Optional, used by IP2Location.io: without a key it allows 1,000 lookups a day, a free key allows 50,000 a month</source>
 			</trans-unit>
 			<trans-unit id="ipAddressPrecision">
 				<source>IP address precision</source>
