@@ -18,7 +18,7 @@ use Psr\Http\Message\ServerRequestInterface;
  * Location Service.
  *
  * Get the Location based on the IP.
- * Use the ip-api.com API.
+ * Use the IP location service of the site configuration.
  */
 class GeoPluginDetect
 {
@@ -48,7 +48,7 @@ class GeoPluginDetect
 
     public function getLocale(ServerRequestInterface $request, SiteConfiguration $configuration): ?string
     {
-        $countryCode = $this->ipLocation->getCountryCode($this->ipAnonymizationService->anonymizeIpAddress($request->getServerParams()['REMOTE_ADDR'] ?? '', $configuration->getIpAddressPrecision()), $configuration->getIpLocationService(), $configuration->getIpLocationServiceApiKey());
+        $countryCode = $this->ipLocation->getCountryCode($this->ipAnonymizationService->anonymizeIpAddress($request->getServerParams()['REMOTE_ADDR'] ?? '', $configuration->getIpAddressPrecision()), $configuration);
         if ($countryCode === null) {
             return null;
         }

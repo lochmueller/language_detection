@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Lochmueller\LanguageDetection\Service;
 
 use Lochmueller\LanguageDetection\Domain\Model\Dto\SiteConfiguration;
+use Lochmueller\LanguageDetection\Location\IpApiLocation;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteInterface;
@@ -36,7 +37,7 @@ class SiteConfigurationService
             (string)($config['languageDetectionMaxMindLicenseKey'] ?? ''),
             (string)($config['languageDetectionMaxMindMode'] ?? 'After'),
             (int)($config['ipAddressPrecision'] ?? 4),
-            (string)($config['ipLocationService'] ?? IpLocation::SERVICE_IP_API),
+            (string)($config['ipLocationService'] ?? IpApiLocation::IDENTIFIER),
             trim((string)($config['ipLocationServiceApiKey'] ?? '')),
         );
     }

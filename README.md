@@ -114,6 +114,8 @@ Default-Listener:
 
 _Please keep data privacy in mind in case of the "IpLanguage" Listener!_
 
+The IP location services are located in `Classes/Location`. Every class that implements `Lochmueller\LanguageDetection\Location\LocationInterface` is registered automatically (DI tag `language_detection.location`) and offered in the "ipLocationService" option of the site configuration. So you can add your own IP location service in your extension.
+
 ### NegotiateSiteLanguageEvent
 
 This event calculates the best matching page language for the user. If you build your own listener. Please use "setSelectedLanguage" on the event. If a language is already selected the default listener will be skipped.

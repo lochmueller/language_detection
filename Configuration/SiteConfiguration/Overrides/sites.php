@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Lochmueller\LanguageDetection\Service\LocaleCollectionSortService;
 use Lochmueller\LanguageDetection\Service\TcaLanguageSelection;
+use Lochmueller\LanguageDetection\Service\TcaLocationSelection;
 use TYPO3\CMS\Core\Utility\HttpUtility;
 
 $GLOBALS['SiteConfiguration']['site']['columns']['enableLanguageDetection'] = [
@@ -58,20 +59,8 @@ $GLOBALS['SiteConfiguration']['site']['columns']['ipLocationService'] = [
     'config' => [
         'type' => 'select',
         'renderType' => 'selectSingle',
-        'items' => [
-            [
-                'label' => 'ip-api.com',
-                'value' => 'ip-api',
-            ],
-            [
-                'label' => 'InternetData',
-                'value' => 'internetdata',
-            ],
-            [
-                'label' => 'IP2Location.io',
-                'value' => 'ip2location-io',
-            ],
-        ],
+        'items' => [],
+        'itemsProcFunc' => TcaLocationSelection::class . '->get',
     ],
 ];
 

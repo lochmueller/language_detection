@@ -34,6 +34,10 @@ deptrac:
       collectors:
         - type: directory
           value: Classes/Response/.*
+    - name: Location
+      collectors:
+        - type: directory
+          value: Classes/Location/.*
     - name: Service
       collectors:
         - type: directory
@@ -90,8 +94,15 @@ deptrac:
       - Domain
       - ExternalTypo3Core
       - ExternalPsr
+    Location:
+      - Domain
+      - ExternalTypo3Core
+      - ExternalPsr
+      - ExternalSymfony
+      - ExternalGuzzle
     Service:
       - Domain
+      - Location
       - Handler
       - ExternalTypo3Core
       - ExternalPsr

@@ -4,14 +4,18 @@ declare(strict_types=1);
 
 namespace Lochmueller\LanguageDetection\Tests\Unit\Service;
 
+use Lochmueller\LanguageDetection\Domain\Model\Dto\SiteConfiguration;
+use Lochmueller\LanguageDetection\Location\LocationInterface;
 use Lochmueller\LanguageDetection\Service\IpLocation;
 use Lochmueller\LanguageDetection\Tests\Unit\AbstractUnitTest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use TYPO3\CMS\Core\Cache\Backend\TransientMemoryBackend;
+use TYPO3\CMS\Core\Cache\Frontend\VariableFrontend;
 
 /**
  * @internal
  */
-#[CoversClass(\Lochmueller\LanguageDetection\Service\IpLocation::class)]
+#[CoversClass(IpLocation::class)]
 class IpLocationTest extends AbstractUnitTest
 {
     protected function setUp(): void
@@ -20,58 +24,76 @@ class IpLocationTest extends AbstractUnitTest
         parent::setUp();
     }
 
-    public function testGetLocationForValidIp(): void
-    {
-        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
-        $result = $locationService->getCountryCode('8.8.8.8');
-
-        self::assertEquals('US', $result);
-    }
-
     public function testEmptyIpDirectNull(): void
     {
-        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
+        $location = $this->createMock(LocationInterface::class);
+        $location->expects(self::never())->method('getCountryCode');
 
-        self::assertNull($locationService->getCountryCode(''));
+        $ipLocation = new IpLocation([$location], $this->getNullCache('language_detection_ip_location'));
+
+        self::assertNull($ipLocation->getCountryCode('', $this->getConfiguration('first')));
     }
 
-    public function testGetLocationForValidIpWithInternetData(): void
+    public function testUsesTheConfiguredLocation(): void
     {
-        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
-        $result = $locationService->getCountryCode('8.8.8.8', IpLocation::SERVICE_INTERNETDATA);
+        $ipLocation = new IpLocation(
+            [$this->getLocation('first', 'DE'), $this->getLocation('second', 'US')],
+            $this->getNullCache('language_detection_ip_location')
+        );
 
-        self::assertEquals('US', $result);
+        self::assertSame('US', $ipLocation->getCountryCode('8.8.8.8', $this->getConfiguration('second')));
+        self::assertSame('DE', $ipLocation->getCountryCode('8.8.8.8', $this->getConfiguration('first')));
     }
 
-    public function testGetLocationForInvalidIpWithInternetData(): void
+    public function testUnknownLocationReturnsNull(): void
     {
-        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
-        self::assertNull($locationService->getCountryCode('0.0.0.0', IpLocation::SERVICE_INTERNETDATA));
+        $ipLocation = new IpLocation([$this->getLocation('first', 'DE')], $this->getNullCache('language_detection_ip_location'));
+
+        self::assertNull($ipLocation->getCountryCode('8.8.8.8', $this->getConfiguration('unknown')));
+        self::assertNull($ipLocation->getLocation('unknown'));
     }
 
-    public function testGetLocationForValidIpWithIp2LocationIo(): void
+    public function testResultIsCachedPerLocation(): void
     {
-        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
-        $result = $locationService->getCountryCode('8.8.8.8', IpLocation::SERVICE_IP2LOCATION_IO);
+        $first = $this->createMock(LocationInterface::class);
+        $first->method('getIdentifier')->willReturn('first');
+        $first->expects(self::once())->method('getCountryCode')->willReturn(null);
 
-        self::assertEquals('US', $result);
+        $second = $this->createMock(LocationInterface::class);
+        $second->method('getIdentifier')->willReturn('second');
+        $second->expects(self::once())->method('getCountryCode')->willReturn('US');
+
+        $cache = new VariableFrontend('language_detection_ip_location', new TransientMemoryBackend());
+        $ipLocation = new IpLocation([$first, $second], $cache);
+
+        $results = [];
+        foreach (['first', 'first', 'second', 'second'] as $service) {
+            $results[] = $ipLocation->getCountryCode('8.8.8.8', $this->getConfiguration($service));
+        }
+
+        self::assertSame([null, null, 'US', 'US'], $results);
     }
 
-    public function testGetLocationForInvalidIpWithIp2LocationIo(): void
+    public function testGetLocations(): void
     {
-        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
-        self::assertNull($locationService->getCountryCode('0.0.0.0', IpLocation::SERVICE_IP2LOCATION_IO));
+        $locations = [$this->getLocation('first', 'DE')];
+        $ipLocation = new IpLocation($locations, $this->getNullCache('language_detection_ip_location'));
+
+        self::assertSame($locations, $ipLocation->getLocations());
+        self::assertSame($locations[0], $ipLocation->getLocation('first'));
     }
 
-    public function testGetLocationForInvalidApiKeyWithIp2LocationIo(): void
+    protected function getLocation(string $identifier, ?string $countryCode): LocationInterface
     {
-        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
-        self::assertNull($locationService->getCountryCode('8.8.8.8', IpLocation::SERVICE_IP2LOCATION_IO, 'invalid-key'));
+        $location = self::createStub(LocationInterface::class);
+        $location->method('getIdentifier')->willReturn($identifier);
+        $location->method('getCountryCode')->willReturn($countryCode);
+
+        return $location;
     }
 
-    public function testGetLocationForInvalidIp(): void
+    protected function getConfiguration(string $service): SiteConfiguration
     {
-        $locationService = new IpLocation($this->getRequestFactory(), $this->getNullCache('language_detection_ip_location'));
-        self::assertNull($locationService->getCountryCode('0.0.0.0'));
+        return new SiteConfiguration(true, false, '', false, 307, '', 0, '', 0, '', 'After', 4, $service);
     }
 }
